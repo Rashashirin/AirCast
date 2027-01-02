@@ -1,4 +1,42 @@
+@'
+# Python environments
 .venv/
+venv/
+env/
+
+# Python cache
 __pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Jupyter
 .ipynb_checkpoints/
+
+# Logs
+logs/
+*.log
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Editor and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+'@ | Set-Content -Path ".gitignore" -Encoding ASCII
+# Local machine information
+project_structure.txt

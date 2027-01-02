@@ -1,0 +1,151 @@
+digraph AirCast {
+
+    graph [
+        label="AIRCAST SYSTEM ARCHITECTURE",
+        labelloc="t",
+        fontsize=20,
+        fontname="Arial",
+        rankdir=TB,
+        bgcolor="white",
+        pad=0.35,
+        nodesep=0.5,
+        ranksep=0.7,
+        splines=polyline
+    ];
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="Arial",
+        fontsize=10,
+        color="#64748B",
+        fontcolor="#172033",
+        margin="0.18,0.12"
+    ];
+
+    edge [
+        color="#64748B",
+        penwidth=1.4,
+        arrowsize=0.8,
+        fontname="Arial",
+        fontsize=9
+    ];
+
+    subgraph cluster_sources {
+        label="1. EXTERNAL DATA SOURCES";
+        style="rounded,filled";
+        color="#93C5FD";
+        fillcolor="#EFF6FF";
+
+        openaq [
+            label="OpenAQ API\nPM2.5 observations",
+            fillcolor="#DBEAFE"
+        ];
+
+        openmeteo [
+            label="Open-Meteo API\nWeather observations",
+            fillcolor="#DBEAFE"
+        ];
+    }
+
+    subgraph cluster_collection {
+        label="2. DATA COLLECTION AND AUTOMATION";
+        style="rounded,filled";
+        color="#86EFAC";
+        fillcolor="#F0FDF4";
+
+        scheduler [
+            label="Windows Task Scheduler\nDaily execution",
+            fillcolor="#DCFCE7"
+        ];
+
+        automation [
+            label="run_aircast.py\nAutomation controller",
+            fillcolor="#DCFCE7"
+        ];
+
+        update [
+            label="update_database.py\nFetch, validate and update data",
+            fillcolor="#DCFCE7"
+        ];
+    }
+
+    subgraph cluster_storage {
+        label="3. DATABASE STORAGE";
+        style="rounded,filled";
+        color="#C4B5FD";
+        fillcolor="#F5F3FF";
+
+        database [
+            label="PostgreSQL Database\nAir quality observations\nWeather observations\nForecast records",
+            shape=cylinder,
+            fillcolor="#EDE9FE"
+        ];
+    }
+
+    subgraph cluster_ml {
+        label="4. DATA PROCESSING AND MACHINE LEARNING";
+        style="rounded,filled";
+        color="#FCD34D";
+        fillcolor="#FFFBEB";
+
+        features [
+            label="Feature Engineering\nfeature_engineering.py\nLag features, rolling averages,\nweather and calendar features",
+            fillcolor="#FEF3C7"
+        ];
+
+        training [
+            label="Model Training and Evaluation\ntrain_models.py\nRandom Forest and Linear Regression",
+            fillcolor="#FEF3C7"
+        ];
+
+        model [
+            label="Saved Random Forest Model\nrandom_forest_original.joblib",
+            fillcolor="#FDE68A"
+        ];
+
+        forecast [
+            label="Forecast Generation\ngenerate_forecast.py\nNext-day PM2.5 prediction",
+            fillcolor="#FEF3C7"
+        ];
+    }
+
+    subgraph cluster_dashboard {
+        label="5. DASHBOARD AND VISUALIZATION";
+        style="rounded,filled";
+        color="#F9A8D4";
+        fillcolor="#FDF2F8";
+
+        dashboard [
+            label="Streamlit Dashboard\napp.py",
+            fillcolor="#FCE7F3"
+        ];
+
+        user [
+            label="End User\nAir quality insights\nTrends and forecast status",
+            shape=ellipse,
+            fillcolor="#FBCFE8"
+        ];
+    }
+
+    scheduler -> automation;
+    automation -> update;
+
+    openaq -> update;
+    openmeteo -> update;
+
+    update -> database;
+
+    database -> features;
+    features -> training;
+    training -> model;
+
+    database -> forecast;
+    model -> forecast;
+    automation -> forecast [style=dashed];
+
+    forecast -> database;
+
+    database -> dashboard;
+    dashboard -> user;
+}
